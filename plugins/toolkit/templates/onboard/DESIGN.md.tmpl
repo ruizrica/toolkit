@@ -1,0 +1,33 @@
+> Docs: [AGENTS](AGENTS.md) · [CLAUDE](CLAUDE.md) · **DESIGN** · [STATE](STATE.md)
+
+# DESIGN.md — {{PROJECT_NAME}}
+
+Architecture reference and decision log. Update when the system shape or a
+load-bearing decision changes — the pre-commit doc-sync check warns when
+source keeps changing while this file does not.
+
+## System Overview
+
+{{ARCHITECTURE}}
+
+```mermaid
+{{ARCHITECTURE_DIAGRAM}}
+```
+
+## Key Flows
+
+{{KEY_FLOWS}}
+
+## Module Map
+
+| Area | Path | Responsibility |
+|------|------|----------------|
+{{MODULE_MAP_ROWS}}
+
+## Decision Log (ADR-lite)
+
+Newest first. One row per load-bearing decision; link a PR/commit when useful.
+
+| Date | Decision | Why | Status |
+|------|----------|-----|--------|
+| {{TODAY}} | Adopted toolkit onboarding doc pack (AGENTS/CLAUDE/DESIGN/STATE + doc-sync hooks) | Single interconnected doc system kept fresh by commit hooks | active |

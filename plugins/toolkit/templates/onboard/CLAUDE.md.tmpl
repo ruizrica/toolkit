@@ -1,0 +1,17 @@
+> Docs: [AGENTS](AGENTS.md) · **CLAUDE** · [DESIGN](DESIGN.md) · [STATE](STATE.md)
+
+# CLAUDE.md — {{PROJECT_NAME}}
+
+@AGENTS.md
+
+All project context, conventions, and agent operating rules live in
+[AGENTS.md](AGENTS.md) — that file is the hub and the source of truth.
+
+## Claude-Specific Notes
+
+{{CLAUDE_NOTES}}
+
+- Session-end doc-freshness check runs via the `Stop` hook in
+  `.claude/settings.json` (calls the toolkit `doc-sync.sh check`).
+- Toolkit skills and the `cmd-plan` / `cmd-task` / `cmd-execute` commands are
+  available via the toolkit plugin.

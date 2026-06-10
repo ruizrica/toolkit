@@ -1,0 +1,52 @@
+> Docs: **AGENTS** · [CLAUDE](CLAUDE.md) · [DESIGN](DESIGN.md) · [STATE](STATE.md)
+
+# AGENTS.md — {{PROJECT_NAME}}
+
+This is the **hub document** for every coding agent working in this repository
+(Claude Code, pi, Codex, Cursor, Copilot, and others). Read this first.
+Tool-specific entry points (CLAUDE.md) point here.
+
+## Project Overview
+
+{{PROJECT_OVERVIEW}}
+
+## Stack
+
+{{STACK}}
+
+## Doc Map
+
+| Doc | Purpose | Update discipline |
+|-----|---------|-------------------|
+| [AGENTS.md](AGENTS.md) | Hub: overview, conventions, agent operations | When conventions change |
+| [CLAUDE.md](CLAUDE.md) | Claude Code entry point (thin pointer here) | Rarely |
+| [DESIGN.md](DESIGN.md) | Architecture, key flows, decision log | When architecture/decisions change |
+| [STATE.md](STATE.md) | Live snapshot: focus, next step, blockers | Auto-updated on commit (doc-sync hook) |
+{{OPTIONAL_DOC_ROWS}}
+
+## Conventions
+
+{{CONVENTIONS}}
+
+## How Agents Operate Here
+
+- Read [STATE.md](STATE.md) at session start for current focus and blockers.
+- Record architectural decisions in the [DESIGN.md](DESIGN.md) decision log.
+- STATE.md is refreshed automatically by the post-commit doc-sync hook;
+  add `[skip-docs]` to a commit message to suppress it.
+- Keep this file authoritative: if a convention here is wrong, fix it here
+  in the same change that proves it wrong.
+
+## Agent-to-Agent (a2a-link)
+
+Agents on this machine can talk to each other through two transports:
+
+- **Async (durable):** `cmd mailbox send <agent> "<subject>" "<body>" --type <kind>`
+  — handoffs, status, questions. The shared Commander board is the common bus.
+- **Sync (immediate):** spawn the peer CLI non-interactively —
+  `pi -p "<prompt>"` from Claude, or `claude -p "<prompt>"` from pi
+  (see the toolkit `a2a-link` skill for ready-made scripts).
+
+## Verification
+
+{{VERIFICATION}}
