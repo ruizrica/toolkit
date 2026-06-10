@@ -1,0 +1,11 @@
+{
+  "name": "agent-toolkit",
+  "version": "1.4.0",
+  "private": true,
+  "description": "Cross-CLI agent toolkit: portable skills, commands, and project onboarding for Claude Code, Copilot CLI, and pi",
+  "pi": {
+    "skills": [
+      "./plugins/toolkit/skills"
+    ]
+  }
+}
