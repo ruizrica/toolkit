@@ -1,0 +1,7 @@
+interface:
+  display_name: "Commander CLI"
+  short_description: "Manage Commander tasks and messages"
+  default_prompt: "Use $cmd-cli to inspect Commander status and safely update the relevant task lifecycle."
+
+policy:
+  allow_implicit_invocation: true
