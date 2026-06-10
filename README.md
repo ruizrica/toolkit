@@ -7,14 +7,17 @@
 </p>
 
 <p align="center">
-  <sub><b>v1.4.0</b> — GitHub Copilot CLI is now a first-class orchestrator. All commands, agents, and skills work natively in both Claude Code and Copilot CLI. See <a href="#github-copilot-cli--first-class-support">Copilot CLI support</a>.</sub>
+  <sub><b>v1.5.0</b> — The toolkit is now the canonical home for portable agent skills (25 skills) shared across Claude Code, Copilot CLI, and pi (loaded as a pi package). New: <code>/onboard</code> project doc-pack with commit-hook doc freshness, the <code>cmd-plan/task/execute</code> command family, and the <code>a2a-link</code> Claude↔pi bridge. v1.4.0 added GitHub Copilot CLI as a first-class orchestrator — see <a href="#github-copilot-cli--first-class-support">Copilot CLI support</a>.</sub>
 </p>
 
 ---
 
 ## What's new in 1.4.0
 
-- **GitHub Copilot CLI is now a first-class orchestrator.** All 17 commands, 5 agents, and 4 skills work natively inside Copilot CLI — the same experience as Claude Code. Install once, use from either CLI. The installer detects which CLIs you have and registers the plugin with both. See the [Copilot CLI section](#github-copilot-cli--first-class-support) below.
+- **Canonical skill home (v1.5.0).** 25 portable skills, 17 commands, and 5 agents — consumed by Claude Code (plugin), Copilot CLI (plugin), and pi (package manifest in `package.json`). One source of truth; no more per-tool skill copies.
+- **Project onboarding (v1.5.0).** `/onboard` scaffolds an interconnected doc pack — AGENTS.md (hub) + CLAUDE.md (pointer) + DESIGN.md + STATE.md — pre-populated from a brownfield scan of the existing repo, with chain-preserving git hooks (`doc-sync.sh`) that keep STATE.md fresh on every commit.
+- **a2a-link bridge (v1.5.0).** Claude ↔ pi agent bridge: durable async handoffs over the cmd mailbox + synchronous `pi -p` / `claude -p` calls with nesting guards.
+- **GitHub Copilot CLI is a first-class orchestrator (v1.4.0).** Commands, agents, and skills work natively inside Copilot CLI — the same experience as Claude Code. See the [Copilot CLI section](#github-copilot-cli--first-class-support) below.
 - **Skills restructured** to the directory-based format (`SKILL.md` inside subdirectories) for cross-CLI compatibility.
 - **Version bump to 1.4.0** — dual-CLI support, updated installer, docs.
 
