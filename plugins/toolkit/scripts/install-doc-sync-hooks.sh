@@ -16,7 +16,9 @@ fi
 mkdir -p "$HOOKS_DIR"
 
 install_hook() { # install_hook <name> <doc-sync-mode>
-  local name="$1" mode="$2" hook="$HOOKS_DIR/$name"
+  local name="$1"
+  local mode="$2"
+  local hook="$HOOKS_DIR/$name"
   if [ -f "$hook" ] && ! grep -q "doc-sync.sh" "$hook"; then
     mv "$hook" "$hook.pre-doc-sync"
     echo "preserved existing $name -> $name.pre-doc-sync"

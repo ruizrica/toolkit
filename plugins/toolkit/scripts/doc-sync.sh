@@ -29,7 +29,7 @@ case "$MODE" in
     SHA="$(git -C "$PROJECT_DIR" rev-parse --short HEAD)"
     DATE="$(date '+%Y-%m-%d %H:%M')"
     AREAS="$(printf '%s\n' "$NON_DOC" | awk -F/ '{print ($2=="" ? $1 : $1"/")}' | sort -u | paste -sd ', ' -)"
-    BLOCK="<!-- doc-sync:begin -->\n_Last commit: \`$SHA\` $MSG — $DATE on \`$BRANCH\`. Areas: $AREAS_\n<!-- doc-sync:end -->"
+    BLOCK="<!-- doc-sync:begin -->\n_Last commit: \`$SHA\` $MSG — $DATE on \`$BRANCH\`. Areas: ${AREAS}_\n<!-- doc-sync:end -->"
     python3 - "$STATE" "$BLOCK" <<'EOF'
 import re, sys
 p, block = sys.argv[1], sys.argv[2].replace("\\n", "\n")
