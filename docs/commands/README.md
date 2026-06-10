@@ -2,7 +2,7 @@
 
 The toolkit ships **17 commands** organized into three categories: **Core** (development workflows), **Session Management** (context preservation), and **Git Workflow** (version control).
 
-> **v1.3.3 adds** `/agent-plan` (interactive single-document plan with viewer gate + auto-execution) and `/agent-spec` (Kiro-pattern sibling to `/agent-plan`). Both use `AskUserQuestion` to gather content, flow through `agent-viewer` for binding approval, and start execution the moment approval returns.
+> **v1.5.0** consolidates the toolkit as the canonical home for portable skills and adds the `cmd-plan` / `cmd-task` / `cmd-execute` command family (cmd CLI task orchestration). The former `/agent-plan`, `/agent-spec`, `/design`, and `/@implement` commands were retired — their workflows live on as skills (`agent-plan`/`agent-spec` in agent-pi; `design` in this toolkit).
 >
 > **v1.3.0 — refined release.** The command surface was cleaned up so that every entry earns its slot. The three near-identical `/haiku` + `/opus` + `/sonnet` commands collapsed into a single `/haiku [--model …]` meta command. Commands that depended on fragile external setup (`/review`, `/rlm`, `/gherkin`) and the redundant `/plan` + `/just-bash` wrappers were retired. Nothing else was cut.
 
@@ -13,13 +13,12 @@ The toolkit ships **17 commands** organized into three categories: **Core** (dev
 | [/setup](setup.md) | Bootstrap CLIs, memory index, handbook, git hooks, CLAUDE.md | Core |
 | [/haiku](haiku.md) | 10-agent team — `--model haiku\|sonnet\|opus` (default haiku) | Core |
 | [/team](team.md) | Multi-agent parallel implementation (external CLIs) | Core |
-| [/agent-plan](agent-plan.md) | Interactive single-document plan — Q&A → viewer gate → execute | Core |
-| [/agent-spec](agent-spec.md) | Interactive Kiro-pattern spec — requirements/design/tasks → viewer gate → execute | Core |
-| [/kiro](kiro.md) | Spec-driven development with Kiro methodology (same workflow as `/agent-spec`) | Core |
+| [/kiro](kiro.md) | Spec-driven development with Kiro methodology | Core |
+| /cmd-plan | Break a feature into cmd-tracked microtasks + parallel agent waves | Core |
+| /cmd-task | Single cmd-tracked task lifecycle | Core |
+| /cmd-execute | Autonomous claim-loop execution of ready cmd tasks | Core |
 | [/handbook](handbook.md) | Refresh AI-optimized project handbook | Core |
 | [/code2course](../../plugins/toolkit/commands/code2course.md) | Turn a codebase into an interactive HTML course | Core |
-| [/@implement](implement.md) | Process `@implement` comments | Core |
-| [/design](design.md) | Interactive design-token pipeline | Core |
 | [/agent-memory](agent-memory.md) | Hybrid search + CRUD for the memory CLI | Core |
 | [/compact](compact.md) | Memory-aware session compact (daily log + state) | Session |
 | [/compact-min](compact.md#compact-min) | Ultra-minimal session compact (fast, no memory) | Session |
