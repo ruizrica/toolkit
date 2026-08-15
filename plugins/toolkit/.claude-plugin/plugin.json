@@ -1,7 +1,7 @@
 {
   "name": "toolkit",
-  "description": "Cohesive Claude Code power-user plugin: multi-agent orchestration, TDD workflows, round-trip plan/spec/completion review via agent-viewer, hybrid memory search via agent-memory, auto-refreshing handbook.",
-  "version": "1.3.5",
+  "description": "Cohesive Claude Code and Pi plugin: multi-agent orchestration, TDD workflows, round-trip plan/spec/completion review via agent-viewer, hybrid memory search via agent-memory, auto-refreshing handbook. toolkit-update/sync-toolkit support anthropic and github-copilot.",
+  "version": "1.3.6",
   "author": {
     "name": "Ricardo"
   },

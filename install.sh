@@ -7,7 +7,7 @@ set -e
 
 # Repository configuration
 REPO_URL="https://github.com/ruizrica/toolkit"
-TOOLKIT_VERSION="1.3.4"
+TOOLKIT_VERSION="1.3.6"
 
 # Installation paths
 BASE_DIR="$HOME/.toolkit"
@@ -169,16 +169,23 @@ check_prerequisites() {
         ((failed++))
     fi
 
-    # Check for Claude Code CLI
-    if ! command -v claude &> /dev/null; then
-        print_error "Claude Code CLI not found (https://claude.ai/code)"
-        ((failed++))
+    # Claude Code is optional. Pi users can sync via github-copilot without it.
+    local has_claude=false
+    if command -v claude &> /dev/null; then
+        has_claude=true
     fi
 
     if (( failed > 0 )); then
         exit 1
     fi
-    echo "✓ Prerequisites: git, python, claude"
+
+    local cli_list="git, python"
+    if [[ "$has_claude" == "true" ]]; then
+        cli_list="$cli_list, claude"
+    else
+        print_warning "Claude Code CLI not found — installing Pi sync support (github-copilot or anthropic)"
+    fi
+    echo "✓ Prerequisites: $cli_list"
 }
 
 # -----------------------------------------------------------------------------
@@ -208,6 +215,11 @@ register_plugin() {
         return 0
     fi
 
+    if ! command -v claude &> /dev/null; then
+        echo "✓ Plugin registration skipped (Claude Code CLI not installed)"
+        return 0
+    fi
+
     claude plugins remove toolkit 2>/dev/null || true
     local add_output
     if add_output=$(claude plugins add "$BASE_DIR/plugins/toolkit" 2>&1); then
@@ -216,6 +228,22 @@ register_plugin() {
         print_error "Plugin registration failed: $add_output"
         print_warning "Manual fix: claude plugins add ~/.toolkit/plugins/toolkit"
     fi
+}
+
+install_sync_toolkit() {
+    local sync_src="$BASE_DIR/plugins/toolkit/scripts/sync-toolkit.sh"
+    if [[ "$DRY_RUN" == "true" ]]; then
+        echo "✓ Would install sync-toolkit for Pi (anthropic + github-copilot)"
+        return 0
+    fi
+
+    if [[ ! -f "$sync_src" ]]; then
+        print_warning "sync-toolkit.sh not found at $sync_src"
+        return 0
+    fi
+
+    bash "$sync_src" --install-script
+    echo "✓ sync-toolkit installed (providers: anthropic, github-copilot)"
 }
 
 install_python_scripts() {
@@ -333,6 +361,11 @@ install_statusline() {
         return 0
     fi
 
+    if ! command -v claude &> /dev/null; then
+        echo "✓ Statusline skipped (Claude Code CLI not installed)"
+        return 0
+    fi
+
     bash "$BASE_DIR/plugins/toolkit/scripts/install-statusline.sh"
     echo "✓ Statusline installed"
 }
@@ -422,6 +455,8 @@ perform_uninstall() {
     # Remove plugin registration
     print_status "Removing plugin registration..."
     claude plugins remove toolkit 2>/dev/null || true
+    rm -f "$HOME/.pi/agent/scripts/sync-toolkit.sh" 2>/dev/null || true
+    rm -f "$HOME/.pi/agent/scripts/lib/providers.sh" 2>/dev/null || true
     echo "✓ Plugin unregistered"
     echo ""
 
@@ -524,6 +559,7 @@ main() {
     if [[ "$REFRESH" == "true" ]]; then
         print_section "Refreshing Plugin"
         register_plugin
+        install_sync_toolkit
         install_skills
         print_success "Plugin refreshed!"
         exit 0
@@ -543,9 +579,10 @@ main() {
     echo ""
 
     # Description
-    echo "A Claude Code plugin with commands, agents, and scripts to optimize developer workflows."
-    echo -e "${YELLOW}Commands:${NC} /team /review /haiku /handbook /gherkin /rlm"
-    echo -e "${YELLOW}Agents:${NC} gemini, cursor, codex, qwen, opencode, groq, crush, droid"
+    echo "A plugin for Claude Code and Pi. toolkit-update / sync-toolkit support anthropic and github-copilot."
+    echo -e "${YELLOW}Commands:${NC} /team /haiku /handbook /kiro /setup /worktree /save"
+    echo -e "${YELLOW}Agents:${NC} gemini, cursor, codex, droid, opencode"
+    echo -e "${YELLOW}Providers:${NC} anthropic (Claude) and github-copilot"
 
     print_section "Installation"
 
@@ -563,6 +600,7 @@ main() {
     check_prerequisites
     clone_repository
     register_plugin
+    install_sync_toolkit
     install_python_scripts
     install_statusline
     install_skills
@@ -577,7 +615,10 @@ main() {
 
     echo ""
     print_success "Toolkit installed!"
-    echo -e "Run ${YELLOW}claude${NC} then try ${YELLOW}/team \"hello\"${NC}"
+    if command -v claude &> /dev/null; then
+        echo -e "Run ${YELLOW}claude${NC} then try ${YELLOW}/team \"hello\"${NC}"
+    fi
+    echo -e "Pi: ${YELLOW}/toolkit-update${NC} or ${YELLOW}bash ~/.pi/agent/scripts/sync-toolkit.sh --provider github-copilot${NC}"
 }
 
 main "$@"

@@ -1,4 +1,4 @@
-# Toolkit · v1.3.4
+# Toolkit · v1.3.6
 
 A cohesive Claude Code plugin. Multi-agent orchestration, round-trip plan/spec/completion review via `agent-viewer`, hybrid semantic memory via `agent-memory`, and an auto-refreshing project handbook.
 
@@ -87,6 +87,7 @@ Source repos (bundled inside this plugin):
 | `handbook.py` | Deterministic handbook generator (no LLM required) |
 | `install-statusline.sh` | Install the status-line script for Claude Code |
 | `doctor.sh` | Readiness check — reports whether every dependency is wired correctly |
+| `sync-toolkit.sh` | Sync agents/commands/skills into Pi; `--provider anthropic` or `github-copilot` |
 
 ### Templates (`templates/agent-viewer/`)
 

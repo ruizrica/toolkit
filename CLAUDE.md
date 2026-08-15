@@ -182,7 +182,7 @@ Use `--json` flag on any command for machine-readable output.
 
 ## Toolkit Orchestration Manifest
 
-This project uses the toolkit plugin. All pieces are designed to interweave — run `/setup` once to install CLIs, seed `HANDBOOK.md`, install git hooks, and write a project-local `CLAUDE.md` with cohesion rules.
+This project uses the toolkit plugin. All pieces are designed to interweave — run `/setup` once to install CLIs, seed `HANDBOOK.md`, install git hooks, and write a project-local `CLAUDE.md` with cohesion rules. Pi `/toolkit-update` / `sync-toolkit.sh` support both `anthropic` and `github-copilot` providers.
 
 ### Tool inventory
 - **HANDBOOK.md** — AI-optimized multi-layer project reference (git hooks keep it fresh)
