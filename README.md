@@ -7,10 +7,15 @@
 </p>
 
 <p align="center">
-  <sub><b>v1.3.5</b> — interactive commands (<code>/agent-plan</code>, <code>/agent-spec</code>, <code>/kiro</code>, <code>/design</code>) now run in the main conversation so <code>AskUserQuestion</code> works natively instead of silently falling back to inline markdown Q&A.</sub>
+  <sub><b>v1.3.6</b> — <code>toolkit-update</code> / <code>sync-toolkit</code> support the <code>github-copilot</code> provider as well as Claude. Install no longer requires the Claude Code CLI.</sub>
 </p>
 
 ---
+
+## What's new in 1.3.6
+
+- **github-copilot is a supported provider for Pi sync.** `/toolkit-update` and `sync-toolkit.sh` no longer assume Anthropic. Pass `--provider github-copilot` (or set `TOOLKIT_PROVIDER`) and Claude-family agent models are rewritten to Copilot IDs such as `github-copilot/claude-sonnet-4.6`. Existing Claude / `anthropic` support is unchanged.
+- **Install works without Claude Code CLI.** `install.sh` still registers the plugin when `claude` is present, but Pi users can install and sync with only git and Python.
 
 ## What's new in 1.3.5
 
@@ -38,7 +43,7 @@ See [`CHANGELOG`](plugins/toolkit/.claude-plugin/plugin.json) for the full manif
 curl -fsSL https://raw.githubusercontent.com/ruizrica/toolkit/main/install.sh | bash
 ```
 
-This clones to `~/.toolkit`, registers the plugin, installs scripts and skills, and creates agent-memory directories under `~/.claude/agent-memory/`.
+This clones to `~/.toolkit`, installs `sync-toolkit.sh` for Pi (`~/.pi/agent/scripts/sync-toolkit.sh`), and registers the Claude Code plugin when `claude` is available. Claude Code CLI is optional.
 
 ### Manual Install
 
@@ -54,6 +59,21 @@ Then inside any project:
 ```
 
 `/setup` detects and installs the two external CLIs (`agent-viewer`, `agent-memory`), indexes the codebase, generates `HANDBOOK.md`, installs post-commit/post-merge git hooks that keep the handbook fresh, and writes a `CLAUDE.md` that encodes the cohesion rules. Idempotent — re-run anytime to refresh.
+
+### Pi (`/toolkit-update`)
+
+```bash
+# Install the sync script (also done by install.sh)
+bash plugins/toolkit/scripts/sync-toolkit.sh --install-script
+
+# Use Claude models through GitHub Copilot
+bash ~/.pi/agent/scripts/sync-toolkit.sh --provider github-copilot
+
+# Keep Anthropic model IDs (default)
+bash ~/.pi/agent/scripts/sync-toolkit.sh --provider anthropic
+```
+
+`/toolkit-update` in Pi runs that script. If Pi's `models.json` default provider is `github-copilot`, sync detects it automatically.
 
 ---
 
@@ -249,7 +269,7 @@ agent-memory code-refs 42
 ## Requirements
 
 ### Core
-- Claude Code 2.1+
+- Claude Code 2.1+ **and/or** Pi with `anthropic` or `github-copilot`
 - Python 3.8+ (for `/handbook` and `/setup` scripts)
 - Node.js 20+ (for the `agent-viewer` CLI)
 
