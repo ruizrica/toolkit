@@ -106,6 +106,7 @@ fi
 
 render AGENTS.md.tmpl AGENTS.md
 render CLAUDE.md.tmpl CLAUDE.md
+render REVIEW.md.tmpl REVIEW.md
 render DESIGN.md.tmpl DESIGN.md
 render STATE.md.tmpl STATE.md
 if [ "$FULL" -eq 1 ]; then
