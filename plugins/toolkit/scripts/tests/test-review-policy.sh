@@ -49,6 +49,11 @@ expect_fail T3-order "out of order"
 { valid; yes '- more' | head -n 50; } > "$T/long.md"; run "$T/long.md"
 expect_fail T4-too-long "limit 60"
 
+# T4b a 61st line without a trailing newline still counts as a line
+n="$(valid | awk 'END { print NR }')"
+{ valid; yes '- more' | head -n $((60 - n)); printf -- '- last'; } > "$T/unterminated.md"; run "$T/unterminated.md"
+expect_fail T4b-unterminated "limit 60"
+
 # T5 a non-integer nit cap fails
 valid | sed 's/^5$/five/' > "$T/cap.md"; run "$T/cap.md"
 expect_fail T5-cap "nit cap is not an integer"
@@ -66,6 +71,10 @@ expect_fail T7-missing-file "not found"
 # T8 usage on bad arguments
 bash "$RP" >/dev/null 2>&1; [ $? -eq 1 ] && ok T8-usage || bad T8-usage "no-arg call did not exit 1"
 bash "$RP" frob "$T/ok.md" >/dev/null 2>&1; [ $? -eq 1 ] && ok T8b-usage || bad T8b-usage "bad subcommand did not exit 1"
+
+# T9 the validator needs only awk and wc (its stated dependencies)
+deps="$(grep -v '^#' "$RP" | grep -w -o -E 'tr|head|cut|sed|grep' | sort -u | tr '\n' ' ')"
+[ -z "$deps" ] && ok T9-deps || bad T9-deps "uses: $deps"
 
 [ "$fail" -eq 0 ] && printf 'all ok\n' || printf 'some tests failed\n'
 exit "$fail"
