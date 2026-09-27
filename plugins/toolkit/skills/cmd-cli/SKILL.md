@@ -22,7 +22,7 @@ Use this skill for the local Commander v2 CLI at `cmd`. It is most useful when w
 3. For task work, keep a single focused lifecycle slice:
    - Claim: `cmd task claim <task-id>`.
    - Add progress: `cmd task comment <task-id> "..." --type progress`.
-   - Finish: `cmd task update <task-id> --status completed` or `--status failed`.
+   - Finish: `cmd task update <task-id> --status needs_review` (a reviewer promotes it to `completed`; `--skip-review` bypasses the gate on purpose) or `--status failed`.
    - Verify: `cmd task show <task-id>`.
 4. For new board cards, use structured task fields:
    - `cmd task add --title ... --description ... --primary-file ... --body-file ... --lifecycle-owner self`
