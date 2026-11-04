@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "apiUrl": "https://specbook-cloud-dev.ruizrica2.workers.dev",
+  "defaultProvider": "github",
+  "review": {
+    "base": "origin/main",
+    "head": "HEAD",
+    "includeUncommitted": false,
+    "includeUntracked": false,
+    "allowSecrets": false,
+    "maxDiffBytes": 20000000,
+    "maxFileCount": 4000,
+    "failOnNeedsWork": false,
+    "waitTimeoutSeconds": 1800,
+    "instructionsFile": null,
+    "extraDenyGlobs": []
+  },
+  "tui": {
+    "confirmBeforeSubmit": true,
+    "showActivityStream": true,
+    "showIntroLogo": true,
+    "colorMode": "auto",
+    "compactFindings": false
+  },
+  "repo": {
+    "repositoryId": "9962329b-d2d3-4b91-a636-60c3e4fb8541",
+    "fullName": "ruizrica/toolkit"
+  }
+}
