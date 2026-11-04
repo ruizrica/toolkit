@@ -39,6 +39,24 @@ Use this skill for the local Commander v2 CLI at `cmd`. It is most useful when w
    - Run dry-runs before bulk deletes, rescue/reap operations, or admin cleanup.
    - Do not use destructive `admin`, task delete, or project delete commands unless the user explicitly requested that action.
 
+## Pane-to-pane peers
+
+Other agents may run in sibling panes of the same Commander desktop app. Each pane has `COMMANDER_TERM_SESSION=term-N`.
+
+- `cmd terminal list --json` finds every pane (state, agent, `self`).
+- `cmd terminal read <term-N> --lines 80` reads the tail; it never clears the peer's `done`.
+- `cmd terminal wait <term-N> --for idle|done|exit [--after <sentAt>]` blocks; exit 124 on timeout.
+- `cmd terminal send <term-N> --text "..." --enter` types, presses Enter, and waits for new pane activity. It returns `sentAt`, `turnStarted`, and `peerGone` (the pane exited). The text echo counts as activity, so `turnStarted` is not proof the agent accepted the prompt: confirm with `read`.
+- `cmd terminal create --cwd . --command "claude" --json` splits a new pane and prints its `term-N`.
+- Address a peer by `term-N`, never by label: labels and `tab.pane` ordinals shift when a pane closes.
+- Team layouts: `cmd terminal layout` shows the screen (every pane's tabs and panels: terminal, browser, file, note, whiteboard, file panel). `cmd terminal arrange --lead --workers 2|3|4|6|9 [--co-lead] --target <pane>` lays out a whole tab (lead, co-lead, workers W1..Wn), `cmd terminal arrange --grid 3x3 --target <pane>` a plain grid; extra panes move to a new tab with their shells. Recipe: `commander-panes` skill, or `cmd guide screen` (Layouts). `open --role lead` is the board's right panel, not this layout.
+- Handoff: read → `wait --for idle` → `send --enter` → `wait --for idle`. If `turnStarted` is false, do not resend; read the peer first, then if needed `wait --after <sentAt> --timeout-ms 30000` (not the 300000 default). Use the mailbox for durable signals.
+- Tracked pane work: the orchestrator owns the ticket and makes every status change, `needs_review` included. Hand off with `cmd terminal send <term-N> --when-idle --text "Task #<id>: run 'cmd context <id>' and do it. Reply in this pane. Add 'cmd task comment <id>' for results or blockers. Never change the task status."`. A peer may add `cmd task comment <id>`, never changes the status, and after a forward to another pane comments `"Forwarded to <other>: <what>"`. Full rule: `docs/agents/communication.md` in commander-v2.
+
+## Photon Peer
+
+Photon is Ricardo's Warp fork; its panes are `photon-N`. Inside a Photon pane, `photon peer list|whoami|read|send|wait|ask|key|mail` drives sibling Photon panes with no Commander app, using the same verbs and flags as `cmd terminal` and `cmd mailbox` (`photon peer ask <pane> --text "..." --until-marker DONE-1`, `photon peer mail send <pane> "Subj" body`). The `photon` command exists only inside Photon panes. From outside, `cmd terminal list|read|send|wait` also reach `photon-N`, but `cmd terminal create` and `label` refuse them with `photon_unsupported`; add Photon panes only with `photon peer split` from inside Photon. Full skill: `photon-peer`; specs: photon/specs/photon-peer/ and commander-v2 ADR 0117.
+
 ## Common command groups
 
 | Area | Commands |
@@ -48,6 +66,7 @@ Use this skill for the local Commander v2 CLI at `cmd`. It is most useful when w
 | Navigation | `cmd tree`, `cmd context <id>` |
 | Brainstorms | `cmd bs create|list|show|update|versions|comment` |
 | Mailbox | `cmd mailbox send|inbox|read` |
+| Terminal peers | `cmd terminal list|read|send|wait|create|layout|arrange` |
 | Dependencies/sessions | `cmd dep add|list|blockers`, `cmd session list|cleanup` |
 | Reports/wiki | `cmd report list|show|open|archive|action`, `cmd wiki list|show|search|compile|topics|projects` |
 | Maintenance | `cmd housekeep --doctor`, `cmd housekeep --reap-stale-claims`, `cmd housekeep --rescue-stranded` |

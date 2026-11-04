@@ -529,9 +529,22 @@ MAIN_LOOP:
   WHILE TRUE:
 
     # Step 1: Find next ready task (backend does the dependency-aware filtering)
-    next_task=$(cmd task list --status pending --json | jq -r '.[0].id // empty')
+    # Exclude initiative-root parents (plan-group containers) — they are
+    # auto-completed by the adapter rollup when their children finish, never
+    # claimed or executed directly. `labels` is a JSON-encoded string.
+    next_task=$(cmd task list --status pending --json | jq -r \
+      '[.[] | select(((.labels // "[]") | fromjson | index("initiative-root")) | not)][0].id // empty')
 
     IF next_task is empty:
+      # Wave boundary? Plans created by /cmd-plan park later waves at
+      # --status backlog (already readiness=captured). Promote the next wave
+      # before concluding there is no work:
+      backlog_ids=$(cmd task list --status backlog --json | jq -r '.[].id')
+      IF backlog_ids not empty:
+        cmd task update $backlog_ids --status pending --yes
+        FOR id in $backlog_ids: cmd task plan "$id"   # captured → ready
+        CONTINUE
+
       # Are there still tasks open elsewhere (working, deferred)?
       open_count=$(cmd task list --status working --json | jq 'length')
 
@@ -580,6 +593,10 @@ When all tasks at the current "wave depth" close, run a commit checkpoint before
 # After every wave:
 git add -A
 git commit -m "checkpoint: wave [N] complete — [count] tasks"
+
+# Then promote the next wave (plans park Wave N+1 at backlog):
+cmd task list --status backlog --json | jq -r '.[].id'   # inspect
+cmd task update <those ids> --status pending --yes
 ```
 
 Skip the commit if there's nothing to commit.
@@ -709,8 +726,47 @@ After the claim-loop exits (either all tasks complete or user-requested stop):
 Sanity:
   cmd task list --status pending
   cmd task list --status failed
-  cmd task list --status pending
+  cmd task list --status backlog     # unexecuted waves still parked
 ```
+
+### Phase 7: End-of-run reconcile (MANDATORY — the run is not done until this passes)
+
+Never leave the loop with tasks in limbo. Three steps, in order:
+
+1. **Session reconcile** — everything this session created or claimed must be
+   terminal or deliberately handed off:
+
+   ```bash
+   cmd session reconcile --json --no-banner
+   ```
+
+   Exit 3 lists tasks you own still at `working`. Close each honestly — never
+   fake-complete:
+   - finished → `cmd task update <ref> --status completed`
+   - attempted, didn't land → `cmd task update <ref> --status failed` + `--type error` comment
+   - not attempted / superseded → `cmd task update <ref> --status cancelled`
+   - needs human/another agent → `cmd task update <ref> --status needs_review && cmd task release <ref>`
+
+   Re-run until exit 0. Tasks left `pending`/`backlog` (unexecuted waves,
+   filed follow-ups) show as handoffs and do not block — that is the correct
+   way to leave unfinished scope.
+
+2. **Roll up plan parents** — adapters auto-complete an initiative-root when
+   all children are terminal; catch strays:
+
+   ```bash
+   cmd task rollup-initiatives --dry-run
+   cmd task rollup-initiatives --yes    # if the dry-run lists anything
+   ```
+
+3. **Doctor audit** for the completion report:
+
+   ```bash
+   cmd housekeep --doctor --no-banner --no-color
+   ```
+
+A Claude Code Stop-hook gate (commander-v2 `scripts/hooks/cmd-session-gate.sh`)
+enforces step 1 — completing it here keeps the gate silent.
 
 ---
 

@@ -439,16 +439,44 @@ Wait for user response before proceeding to Phase 6.
 
 **Use one CLI.** `cmd task` and `cmd dep` own the full Commander task contract: typed comments, `claimedBy: AgentIdentity`, sidecar metadata, and dependency edges. Do not bypass `cmd` for dependency wiring.
 
-#### 6.1 Create each microtask via `cmd task add`
+**Group model.** Every plan run creates ONE parent task and registers all microtasks as its children. The parent anchors the whole run (enumerate with `cmd context <parent>` / `--parent` filters), and the adapters auto-complete it when every child reaches a terminal status — so a finished plan cleans itself up, and an abandoned one is visible as a single open parent instead of a scatter of orphans.
 
-For each microtask, in the order Opus emitted them:
+#### 6.0 Create the plan parent
 
 ```bash
-# Capture the numeric cmd task id for later use
-result=$(cmd task add "$DESC" \
+PARENT=$(cmd task add \
+  --title "$FEATURE_TITLE" \
+  --description "$ONE_LINE_GOAL" \
+  --mission-brief "$MISSION_BRIEF" \
+  --lifecycle-owner self \
+  --runtime <runtime> --model <model> \
+  --json | jq -r '.id')
+```
+
+A root task with a mission brief is an initiative-root container (excluded from board lanes); it does not need `--primary-file`/body.
+
+#### 6.1 Create each microtask via `cmd task add`
+
+Task registration is **fail-closed** for board cards: `--title`, a CodeRabbit-style `--description`, `--primary-file`, a body with `## Steps`/`## Tests`/`## References`, and `--lifecycle-owner self` are all required. For each microtask, in the order Opus emitted them:
+
+```bash
+# Wave 1 — live immediately (status pending, readiness captured):
+result=$(cmd task add \
+  --title "$TITLE" \
+  --description "$DESC" \
+  --primary-file "$PRIMARY_FILE" \
+  --body-file "$BODY_MD_FILE" \
+  --lifecycle-owner self \
+  --parent "$PARENT" \
+  --capture \
   --priority "$PRIORITY" \
   --type task \
+  --runtime <runtime> --model <model> \
   --json)
+
+# Wave 2+ — IDENTICAL, plus:  --status backlog
+# Parked (invisible to the pending queue and the stranded detector) but
+# already readiness=captured, so promotion later is a pure status flip.
 
 numeric_id=$(echo "$result" | jq -r '.id')
 ```
@@ -457,6 +485,7 @@ Where:
 - `$DESC` — the microtask description, formatted as the CodeRabbit-style line:
   `"In <file> around lines <X> to <Y>, <problem>; <solution>"`
 - `$PRIORITY` — 0–4 (cmd clamps; 0 is highest)
+- Children inherit the mission brief from the parent — do NOT repeat `--mission-brief` on them.
 
 Save a mapping `{wave_number: [{numeric_id, description}]}` for the next step.
 
@@ -494,15 +523,24 @@ The default edge type is `blocks`, which is what `cmd task list --status pending
 - `cmd-execute` claim-loops can rely on `cmd task list --status pending --json` to find unblocked work
 
 
-#### 6.4 (Optional) Mark wave-1 tasks ready, others backlog
+#### 6.4 Wave gating contract
 
-If you want a clean "backlog vs ready" split for the dashboard, leave Wave 1 tasks at the cmd default status (`pending`) and tag downstream waves with a status label:
+The wave split is enforced by STATUS, not by dep edges (cmd dep edges are
+advisory documentation of order — they do not gate the pending queue):
+
+- Wave 1 children: `pending` + `readiness: captured` → eligible now.
+- Wave 2+ children: `backlog` + `readiness: captured` → parked until promoted.
+- Promotion (done by `/cmd-execute` at each wave boundary):
 
 ```bash
-cmd task update "$numeric_id" --status backlog
+cmd task update <id> <id> ... --status pending --yes
 ```
 
-Note: cmd's status alias `backlog` round-trips through `cmd task list --status backlog` and the dashboard.
+The parent needs no manual close: when every child is terminal the adapter
+rolls the initiative-root up to completed automatically
+(`cmd task rollup-initiatives --dry-run` catches strays from older runs).
+To abandon a plan honestly: `cmd task delete --parent "$PARENT" --yes`, then
+close the parent.
 
 ### Phase 7: Display Task Board
 
